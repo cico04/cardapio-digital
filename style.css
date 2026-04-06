@@ -1,0 +1,15 @@
+/* ... mantenha o CSS anterior e adicione estes abaixo ... */
+
+#carrinho-secao { max-width: 600px; margin: 40px auto; padding: 20px; background: #ffffff; border-radius: 12px; box-shadow: 0 -5px 15px rgba(0,0,0,0.05); }
+
+#total-carrinho { font-size: 1.5rem; font-weight: bold; margin: 20px 0; text-align: right; color: #e63946; }
+
+form { display: flex; flex-direction: column; gap: 10px; margin-top: 20px; }
+
+input, select { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+
+#campos-endereco { display: flex; flex-direction: column; gap: 10px; background: #f9f9f9; padding: 15px; border-radius: 8px; }
+
+.btn-finalizar { background-color: #25d366; color: white; border: none; padding: 15px; border-radius: 8px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+
+.item-no-carrinho { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #eee; }

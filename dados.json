@@ -1,0 +1,23 @@
+[
+    {
+        "id": 1,
+        "nome": "Hambúrguer Clássico",
+        "descricao": "Pão artesanal, blend 160g e muito queijo.",
+        "preco": 28.90,
+        "imagem": "https://via.placeholder.com/100"
+    },
+    {
+        "id": 2,
+        "nome": "Batata Suprema",
+        "descricao": "Batata canoa com cheddar e bacon crocante.",
+        "preco": 18.00,
+        "imagem": "https://via.placeholder.com/100"
+    },
+    {
+        "id": 3,
+        "nome": "Coca-Cola Lata",
+        "descricao": "Geladinha 350ml.",
+        "preco": 6.50,
+        "imagem": "https://via.placeholder.com/100"
+    }
+]

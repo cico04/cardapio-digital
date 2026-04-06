@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cardápio Digital</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #E63946;
+            --bg: #F8F9FA;
+            --text-dark: #2B2D42;
+            --card: #FFFFFF;
+        }
+
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); margin: 0; color: var(--text-dark); padding-bottom: 90px; }
+        
+        header { background: var(--primary); color: white; padding: 40px 20px; text-align: center; border-radius: 0 0 25px 25px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        header h1 { margin: 0; font-size: 1.5rem; }
+
+        /* Barra de Busca */
+        .search-container { padding: 0 20px; margin-top: -20px; }
+        .search-box { background: white; display: flex; align-items: center; padding: 10px 15px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .search-box input { border: none; outline: none; width: 100%; margin-left: 10px; font-size: 0.9rem; }
+
+        /* Categorias */
+        .categories { display: flex; gap: 10px; overflow-x: auto; padding: 20px; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn { background: white; border: 1px solid #ddd; padding: 8px 18px; border-radius: 20px; white-space: nowrap; font-size: 0.85rem; cursor: pointer; transition: 0.3s; }
+        .cat-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Lista de Produtos */
+        .menu-section { padding: 0 20px 20px 20px; }
+        .product-item { background: var(--card); margin-bottom: 15px; padding: 12px; border-radius: 16px; display: flex; gap: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); align-items: center; }
+        .product-img { width: 90px; height: 90px; border-radius: 12px; object-fit: cover; background: #eee; }
+        .product-details { flex: 1; }
+        .product-details h3 { margin: 0; font-size: 1rem; color: #111; }
+        .product-details p { margin: 4px 0; font-size: 0.8rem; color: #666; line-height: 1.2; }
+        .product-price { color: #2D6A4F; font-weight: bold; font-size: 1.1rem; display: block; margin-top: 5px; }
+        
+        .add-btn { background: #FEE2E2; color: var(--primary); border: none; width: 35px; height: 35px; border-radius: 10px; font-weight: bold; font-size: 1.3rem; cursor: pointer; }
+
+        /* Carrinho e Modais (Mantidos conforme sua versão) */
+        .cart-footer { position: fixed; bottom: 20px; left: 20px; right: 20px; background: var(--primary); color: white; padding: 15px 25px; border-radius: 15px; display: none; justify-content: space-between; align-items: center; box-shadow: 0 10px 20px rgba(230, 57, 70, 0.4); z-index: 100; }
+        #modalSacola { display: none; position: fixed; inset: 0; background: white; z-index: 200; overflow-y: auto; padding: 25px; }
+        .btn-finalizar { background: #25D366; color: white; border: none; width: 100%; padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: bold; margin-top: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1 id="nomeLoja">Carregando...</h1>
+    </header>
+
+    <div class="search-container">
+        <div class="search-box">
+            <i class="fas fa-search" style="color: #999;"></i>
+            <input type="text" id="inputBusca" placeholder="O que você procura?" oninput="filtrarGeral()">
+        </div>
+    </div>
+
+    <div class="categories" id="catList">
+        <div class="cat-btn active" onclick="filtrarCategoria('Tudo', this)">Tudo</div>
+        <div class="cat-btn" onclick="filtrarCategoria('Comidas', this)">Comidas</div>
+        <div class="cat-btn" onclick="filtrarCategoria('Bebidas', this)">Bebidas</div>
+        <div class="cat-btn" onclick="filtrarCategoria('Sobremesas', this)">Sobremesas</div>
+    </div>
+
+    <div class="menu-section" id="menu"></div>
+
+    <div id="cartFooter" class="cart-footer" onclick="abrirSacola()">
+        <div id="cartCount">0 itens</div>
+        <div style="font-weight: bold;">Ver sacola</div>
+        <div id="cartTotal">R$ 0,00</div>
+    </div>
+
+    <div id="modalSacola">
+        <button onclick="fecharSacola()" style="border:none; background:none; font-size:1.1rem; margin-bottom: 20px; color: var(--primary); font-weight: bold;"><i class="fas fa-chevron-left"></i> Voltar</button>
+        <h2>Sua Sacola</h2>
+        <div id="itensSacola" style="margin-bottom: 25px;"></div>
+        
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 15px;">
+            <div class="campo-checkout">
+                <label>Seu Nome</label>
+                <input type="text" id="nomeCliente" placeholder="Como te chamamos?">
+            </div>
+            <div class="campo-checkout" style="margin-top:10px;">
+                <label>Endereço de Entrega</label>
+                <input type="text" id="endereco" placeholder="Rua, nº, Bairro">
+            </div>
+            <div class="campo-checkout" style="margin-top:10px;">
+                <label>Forma de Pagamento</label>
+                <select id="pagamento" onchange="verificarTroco()">
+                    <option value="Pix">Pix</option>
+                    <option value="Cartão">Cartão (Maquininha)</option>
+                    <option value="Dinheiro">Dinheiro</option>
+                </select>
+            </div>
+            <div id="divTroco" class="campo-checkout" style="display:none; margin-top:10px;">
+                <label>Troco para quanto?</label>
+                <input type="number" id="troco" placeholder="Ex: 50">
+            </div>
+        </div>
+
+        <button class="btn-finalizar" onclick="enviarWhatsApp()">
+            <i class="fab fa-whatsapp"></i> Finalizar Pedido
+        </button>
+    </div>
+
+    <script type="module">
+        import { buscarProdutosPublico, buscarDadosLoja } from './script.js';
+
+        let carrinho = [];
+        let dadosLoja = null;
+        let produtosOriginais = [];
+        let categoriaAtual = "Tudo";
+
+        const params = new URLSearchParams(window.location.search);
+        const emailLoja = params.get('loja');
+
+        // Função de Normalização (Remove acentos)
+        const normalizar = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+        async function carregar() {
+            if(!emailLoja) {
+                document.getElementById('nomeLoja').innerText = "Loja não encontrada";
+                return;
+            }
+
+            dadosLoja = await buscarDadosLoja(emailLoja);
+            document.getElementById('nomeLoja').innerText = dadosLoja?.nomeLoja || "Cardápio Digital";
+
+            produtosOriginais = await buscarProdutosPublico(emailLoja);
+            renderizar(produtosOriginais);
+        }
+
+        function renderizar(lista) {
+            const menu = document.getElementById('menu');
+            if(lista.length === 0) {
+                menu.innerHTML = "<p style='text-align:center; padding:40px; color:#999;'>Nenhum item encontrado.</p>";
+                return;
+            }
+
+            menu.innerHTML = lista.map(p => `
+                <div class="product-item">
+                    <img src="${p.urlFoto}" class="product-img" onerror="this.src='https://via.placeholder.com/90'">
+                    <div class="product-details">
+                        <h3>${p.nome}</h3>
+                        <p>${p.descricao || ''}</p>
+                        <span class="product-price">R$ ${p.preco.toFixed(2).replace('.', ',')}</span>
+                    </div>
+                    <button class="add-btn" onclick="adicionarAoCarrinho('${p.nome}', ${p.preco})">+</button>
+                </div>
+            `).join('');
+        }
+
+        window.filtrarCategoria = (cat, el) => {
+            categoriaAtual = cat;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+            filtrarGeral();
+        };
+
+        window.filtrarGeral = () => {
+            const busca = normalizar(document.getElementById('inputBusca').value);
+            const filtrados = produtosOriginais.filter(p => {
+                const bateBusca = normalizar(p.nome).includes(busca) || normalizar(p.descricao || "").includes(busca);
+                const bateCat = categoriaAtual === "Tudo" || p.categoria === categoriaAtual;
+                return bateBusca && bateCat;
+            });
+            renderizar(filtrados);
+        };
+
+        // --- FUNÇÕES GLOBAIS (CARRINHO) ---
+        window.adicionarAoCarrinho = (nome, preco) => {
+            carrinho.push({nome, preco});
+            document.getElementById('cartFooter').style.display = 'flex';
+            const total = carrinho.reduce((sum, i) => sum + i.preco, 0);
+            document.getElementById('cartCount').innerText = `${carrinho.length} itens`;
+            document.getElementById('cartTotal').innerText = `R$ ${total.toFixed(2).replace('.', ',')}`;
+        };
+
+        window.abrirSacola = () => document.getElementById('modalSacola').style.display = 'block';
+        window.fecharSacola = () => document.getElementById('modalSacola').style.display = 'none';
+        window.verificarTroco = () => {
+            const pag = document.getElementById('pagamento').value;
+            document.getElementById('divTroco').style.display = (pag === "Dinheiro") ? 'block' : 'none';
+        };
+
+        window.enviarWhatsApp = () => {
+            const nome = document.getElementById('nomeCliente').value;
+            const end = document.getElementById('endereco').value;
+            if(!nome || !end) return alert("Preencha nome e endereço!");
+
+            let msg = `*Novo Pedido - ${dadosLoja.nomeLoja}*\n\n*Cliente:* ${nome}\n*Endereço:* ${end}\n---\n`;
+            carrinho.forEach(i => msg += `• ${i.nome} (R$ ${i.preco.toFixed(2)})\n`);
+            msg += `---\n*Total: R$ ${carrinho.reduce((s,i)=>s+i.preco,0).toFixed(2)}*`;
+
+            const tel = dadosLoja.whatsapp.replace(/\D/g, '');
+            window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`);
+        };
+
+        carregar();
+    </script>
+</body>
+</html>
