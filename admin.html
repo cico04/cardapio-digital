@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Painel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --accent: #38bdf8;
+            --danger: #ef4444;
+            --skeleton: #1e293b;
+        }
+
+        body { 
+    font-family: 'Inter', sans-serif; 
+    background-color: var(--bg); 
+    color: #f8fafc; 
+    margin: 0; 
+    /* Aumentamos o padding superior para 60px para descer o conteúdo */
+    padding: 60px 20px; 
+    overflow-x: hidden; 
+}
+
+.container { 
+    max-width: 900px; 
+    margin: 0 auto; 
+    /* Adicionamos um respiro extra dentro do container se necessário */
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Opcional: Ajustar o topo do Header para dar mais destaque */
+.header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    margin-bottom: 40px; /* Mais espaço entre o topo e a barra de busca */
+    gap: 15px; 
+    flex-wrap: wrap; 
+}.search-box { flex-grow: 1; position: relative; min-width: 250px; }
+        .search-box i { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #64748b; }
+        .search-box input { width: 100%; padding: 12px 12px 12px 45px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; color: #fff; outline: none; }
+        .search-box input:focus { border-color: var(--accent); }
+
+        .view-controls { display: flex; gap: 8px; background: var(--card-bg); padding: 5px; border-radius: 10px; border: 1px solid var(--border); }
+        .view-btn { background: none; border: none; color: #64748b; padding: 8px 12px; cursor: pointer; border-radius: 8px; }
+        .view-btn.active { background: var(--accent); color: white; }
+
+        /* --- CATEGORIAS --- */
+        .category-tabs { display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 5px; }
+        .tab { padding: 8px 20px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 20px; cursor: pointer; white-space: nowrap; font-size: 13px; transition: 0.3s; }
+        .tab.active { background: var(--accent); border-color: var(--accent); color: #0f172a; font-weight: bold; }
+
+        /* --- FORMULÁRIO --- */
+        .card-add { background: var(--card-bg); padding: 20px; border-radius: 15px; border: 1px solid var(--border); margin-bottom: 30px; }
+        .input-group { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        label { display: block; font-size: 10px; color: #94a3b8; text-transform: uppercase; margin-bottom: 4px; font-weight: bold; }
+        input, select, textarea { width: 100%; padding: 10px; background: #0f172a; border: 1px solid var(--border); border-radius: 8px; color: #fff; box-sizing: border-box; }
+        .btn-main { background: var(--accent); color: #0f172a; padding: 12px; border: none; border-radius: 10px; width: 100%; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .btn-main:hover { opacity: 0.9; transform: scale(0.99); }
+
+        /* --- LISTAGEM --- */
+        #lista-produtos { display: grid; gap: 15px; }
+        #lista-produtos.grid-mode { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+        #lista-produtos.list-mode { grid-template-columns: 1fr; }
+
+        .item-prod { background: var(--card-bg); padding: 12px; border-radius: 15px; border: 1px solid var(--border); cursor: pointer; display: flex; gap: 12px; transition: 0.2s; }
+        .grid-mode .item-prod { flex-direction: column; text-align: center; }
+        .item-prod:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+        .img-wrapper { width: 100%; height: 130px; background: #0f172a; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .list-mode .img-wrapper { width: 70px; height: 70px; }
+        .img-wrapper img { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+        .info h4 { margin: 5px 0 2px 0; font-size: 15px; }
+        .preco { color: var(--accent); font-weight: bold; font-size: 14px; }
+
+        /* --- SKELETON ANIMATION --- */
+        .skeleton { background: var(--skeleton); border-radius: 15px; height: 180px; position: relative; overflow: hidden; }
+        .skeleton::after { content: ""; position: absolute; top: 0; left: -150%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent); animation: loading 1.5s infinite; }
+        @keyframes loading { 100% { left: 150%; } }
+
+        /* --- MODAL --- */
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-content { background: var(--card-bg); width: 90%; max-width: 450px; padding: 25px; border-radius: 20px; border: 1px solid var(--border); }
+        .edit-img-box { width: 100%; height: 200px; background: #0f172a; border-radius: 12px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; }
+
+        #toast { position: fixed; top: -100px; left: 50%; transform: translateX(-50%); background: var(--card-bg); color: #fff; padding: 12px 30px; border-radius: 12px; border: 2px solid var(--accent); z-index: 3000; transition: 0.5s; font-weight: bold; }
+        #toast.show { top: 25px; }
+    </style>
+</head>
+<body>
+
+<div id="toast">Operação realizada com sucesso!</div>
+
+<div class="container">
+    <div class="header">
+        <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input type="text" id="inputBusca" placeholder="Buscar produto por nome ou descrição..." oninput="filtrar()">
+        </div>
+        <div class="view-controls">
+            <button class="view-btn active" id="btnGrid" onclick="changeView('grid')"><i class="fas fa-th-large"></i></button>
+            <button class="view-btn" id="btnList" onclick="changeView('list')"><i class="fas fa-list"></i></button>
+        </div>
+        <button onclick="auth.signOut()" style="background:var(--danger); border:none; color:white; padding:10px 15px; border-radius:10px; cursor:pointer;"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+
+    <div class="category-tabs" id="tabs">
+        <div class="tab active" onclick="filtrarCategoria('Tudo', this)">Tudo</div>
+        <div class="tab" onclick="filtrarCategoria('Comidas', this)">Comidas</div>
+        <div class="tab" onclick="filtrarCategoria('Bebidas', this)">Bebidas</div>
+        <div class="tab" onclick="filtrarCategoria('Sobremesas', this)">Sobremesas</div>
+    </div>
+
+    <div class="card-add">
+        <div class="input-group">
+            <div style="grid-column: span 2;"><label>Nome</label><input type="text" id="nome" placeholder="Ex: Burger"></div>
+            <div><label>Preço</label><input type="number" id="preco" placeholder="0.00"></div>
+            <div>
+                <label>Categoria</label>
+                <select id="categoria">
+                    <option value="Comidas">Comidas</option>
+                    <option value="Bebidas">Bebidas</option>
+                    <option value="Sobremesas">Sobremesas</option>
+                </select>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:15px;">
+            <div><label>Descrição</label><input type="text" id="desc" placeholder="Ingredientes..."></div>
+            <div><label>Foto do Produto</label><input type="file" id="foto" accept="image/*"></div>
+        </div>
+        <button class="btn-main" id="btnSalvar">Adicionar ao Cardápio</button>
+    </div>
+
+    <div id="lista-produtos" class="grid-mode">
+        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalEdit" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+        <div class="edit-img-box"><img id="edit-img-preview" src="" style="max-width:100%; max-height:100%; object-fit:contain;"></div>
+        <input type="hidden" id="edit-id">
+        
+        <label>Nome do Produto</label>
+        <input type="text" id="edit-nome" style="margin-bottom:10px;">
+        
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+            <div><label>Preço (R$)</label><input type="number" id="edit-preco"></div>
+            <div>
+                <label>Categoria</label>
+                <select id="edit-cat">
+                    <option value="Comidas">Comidas</option>
+                    <option value="Bebidas">Bebidas</option>
+                    <option value="Sobremesas">Sobremesas</option>
+                </select>
+            </div>
+        </div>
+
+        <label>Descrição</label>
+        <textarea id="edit-desc" rows="2" style="margin-bottom:15px;"></textarea>
+
+        <div style="display:flex; gap:10px;">
+            <button class="btn-main" onclick="confirmarEdicao()">Salvar Alterações</button>
+            <button onclick="removerItem()" style="background:var(--danger); border:none; color:white; padding:10px 15px; border-radius:10px; cursor:pointer;"><i class="fas fa-trash"></i></button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { cadastrarProduto, buscarProdutos, deletarProduto } from './script.js';
+
+    let produtosOriginais = [];
+    let categoriaAtual = "Tudo";
+
+    // --- INTERFACE ---
+    window.changeView = (mode) => {
+        const lista = document.getElementById('lista-produtos');
+        document.getElementById('btnGrid').classList.toggle('active', mode === 'grid');
+        document.getElementById('btnList').classList.toggle('active', mode === 'list');
+        lista.className = mode === 'grid' ? 'grid-mode' : 'list-mode';
+    };
+
+    window.mostrarAviso = () => {
+        const t = document.getElementById('toast');
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 3000);
+    };
+
+    // --- FILTROS ---
+    window.filtrarCategoria = (cat, el) => {
+        categoriaAtual = cat;
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        filtrar();
+    };
+
+    // Função auxiliar para remover acentos (Normalize)
+const normalizar = (str) => 
+    str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+window.filtrar = () => {
+    // Pegamos o que o usuário digitou e limpamos
+    const busca = normalizar(document.getElementById('inputBusca').value);
+    
+    const filtrados = produtosOriginais.filter(p => {
+        // Limpamos o nome e a descrição do produto para a comparação
+        const nomeLimpo = normalizar(p.nome);
+        const descLimpa = normalizar(p.descricao || "");
+        
+        const bateBusca = nomeLimpo.includes(busca) || descLimpa.includes(busca);
+        const bateCat = categoriaAtual === "Tudo" || p.categoria === categoriaAtual;
+        
+        return bateBusca && bateCat;
+    });
+    
+    renderizar(filtrados);
+};
+
+    // --- DADOS ---
+    async function carregar() {
+        produtosOriginais = await buscarProdutos();
+        filtrar();
+    }
+
+    function renderizar(lista) {
+        const display = document.getElementById('lista-produtos');
+        display.innerHTML = lista.length ? "" : "<p style='grid-column:1/-1; text-align:center; color:#64748b;'>Nenhum produto encontrado.</p>";
+
+        lista.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'item-prod';
+            div.onclick = () => openModal(p);
+            div.innerHTML = `
+                <div class="img-wrapper"><img src="${p.urlFoto}"></div>
+                <div class="info">
+                    <h4>${p.nome}</h4>
+                    <span class="preco">R$ ${p.preco.toFixed(2)}</span>
+                </div>`;
+            display.appendChild(div);
+        });
+    }
+
+    window.openModal = (p) => {
+        document.getElementById('edit-id').value = p.id;
+        document.getElementById('edit-nome').value = p.nome;
+        document.getElementById('edit-preco').value = p.preco;
+        document.getElementById('edit-desc').value = p.descricao;
+        document.getElementById('edit-cat').value = p.categoria || "Comidas";
+        document.getElementById('edit-img-preview').src = p.urlFoto;
+        document.getElementById('modalEdit').style.display = 'flex';
+    };
+
+    window.closeModal = () => document.getElementById('modalEdit').style.display = 'none';
+
+    window.confirmarEdicao = async () => {
+        const id = document.getElementById('edit-id').value;
+        const nome = document.getElementById('edit-nome').value;
+        const preco = document.getElementById('edit-preco').value;
+        const desc = document.getElementById('edit-desc').value;
+        const cat = document.getElementById('edit-cat').value;
+        
+        // Simulação de edição (Deleta e cria com os novos campos)
+        await deletarProduto(id);
+        await cadastrarProduto(nome, preco, desc, null, cat); // Passando cat como novo parametro
+        mostrarAviso(); closeModal(); carregar();
+    };
+
+    document.getElementById('btnSalvar').onclick = async () => {
+        const n = document.getElementById('nome').value;
+        const p = document.getElementById('preco').value;
+        const d = document.getElementById('desc').value;
+        const c = document.getElementById('categoria').value;
+        const f = document.getElementById('foto').files[0];
+        
+        if(!n || !p) return alert("Nome e Preço são obrigatórios!");
+        
+        await cadastrarProduto(n, p, d, f, c);
+        mostrarAviso(); carregar();
+        document.getElementById('nome').value = ""; document.getElementById('preco').value = "";
+    };
+
+    window.removerItem = async () => {
+        if(confirm("Remover este item?")) {
+            await deletarProduto(document.getElementById('edit-id').value);
+            mostrarAviso(); closeModal(); carregar();
+        }
+    };
+
+    setTimeout(carregar, 1000);
+</script>
+</body>
+</html>
